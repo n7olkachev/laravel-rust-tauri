@@ -1,0 +1,73 @@
+[package]
+name = "laravel-rust-tauri"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "Build native desktop applications with Laravel for Rust and Tauri v2: single-binary Rust server + OS WebView, native windows, tray, menus, dialogs, notifications, and Laravel DI/events integration."
+repository = "https://github.com/n7olkachev/laravel-rust-tauri"
+keywords = ["laravel", "laravel-rust", "tauri", "desktop", "native"]
+categories = ["gui", "web-programming", "web-programming::http-server"]
+include = ["/src/**", "/Cargo.toml", "/README.md", "/LICENSE"]
+
+[features]
+default = ["tray", "dialog", "notification", "opener", "clipboard"]
+## System tray icon and menu support (`tauri/tray-icon`).
+tray = ["tauri/tray-icon", "tauri/image-png"]
+## Native file open/save and message dialogs (`tauri-plugin-dialog`).
+dialog = ["dep:tauri-plugin-dialog"]
+## Native OS notifications (`tauri-plugin-notification`).
+notification = ["dep:tauri-plugin-notification"]
+## Open files and URLs with the OS default application (`tauri-plugin-opener`).
+opener = ["dep:tauri-plugin-opener"]
+## Read and write the system clipboard (`tauri-plugin-clipboard-manager`).
+clipboard = ["dep:tauri-plugin-clipboard-manager"]
+## Handle custom URL schemes (`myapp://...`) as Laravel events (`tauri-plugin-deep-link`).
+deep-link = ["dep:tauri-plugin-deep-link"]
+## Register global keyboard shortcuts (`tauri-plugin-global-shortcut`).
+global-shortcut = ["dep:tauri-plugin-global-shortcut"]
+## Enable webview developer tools in release builds (`tauri/devtools`).
+devtools = ["tauri/devtools"]
+## Enable Laravel's database integration without forcing a specific SQL driver.
+database = ["laravel-rust/database"]
+## Enable SQLite support for standalone builds and tests.
+database-sqlite = ["database", "laravel-rust/database-sqlite"]
+
+[package.metadata.docs.rs]
+features = ["database-sqlite", "deep-link", "global-shortcut"]
+
+[dependencies]
+axum = "0.8"
+getrandom = "0.3"
+http = "1"
+laravel-rust = { version = "0.1.4", default-features = false }
+percent-encoding = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["image-png"] }
+tauri-plugin-clipboard-manager = { version = "2", optional = true }
+tauri-plugin-deep-link = { version = "2", optional = true }
+tauri-plugin-dialog = { version = "2", optional = true }
+tauri-plugin-global-shortcut = { version = "2", optional = true }
+tauri-plugin-notification = { version = "2", optional = true }
+tauri-plugin-opener = { version = "2", optional = true }
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+url = "2"
+
+[dev-dependencies]
+laravel-rust = { version = "0.1.4", default-features = false, features = ["database-sqlite", "minijinja"] }
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[workspace]
+members = ["demo"]
+default-members = [".", "demo"]
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

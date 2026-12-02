@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeskNotes — Settings</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --border: #dcdfe6;
+      --text: #14171f;
+      --muted: #667085;
+      --accent: #ef3b2d;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --panel: #181b22;
+        --border: #272c38;
+        --text: #eef1f7;
+        --muted: #8b95a7;
+      }
+    }
+    body {
+      margin: 0;
+      padding: 22px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 { margin: 0 0 16px; font-size: 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    dl { margin: 0; display: grid; grid-template-columns: 140px 1fr; gap: 10px 12px; font-size: 13px; }
+    dt { color: var(--muted); }
+    dd { margin: 0; word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    button, a.btn {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    form { display: inline; margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>DeskNotes Settings</h1>
+  <div class="card">
+    <dl>
+      <dt>Runtime Mode</dt>
+      <dd>{% if is_desktop %}Native Desktop (Tauri v2){% else %}Web Server{% endif %}</dd>
+      <dt>Server URL</dt>
+      <dd>{{ app_url }}</dd>
+      <dt>App Data Dir</dt>
+      <dd>{{ data_dir }}</dd>
+      <dt>Stored Notes</dt>
+      <dd>{{ note_count }}</dd>
+    </dl>
+    <div class="actions">
+      {% if is_desktop %}
+      <form method="post" action="/desktop/open-data-dir">
+        <input type="hidden" name="_token" value="{{ csrf_token }}" />
+        <button type="submit">Open App Data Folder</button>
+      </form>
+      <form method="post" action="/desktop/open-docs">
+        <input type="hidden" name="_token" value="{{ csrf_token }}" />
+        <button type="submit">Laravel Rust Docs ↗</button>
+      </form>
+      {% else %}
+      <a class="btn" href="/">← Back to Notes</a>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

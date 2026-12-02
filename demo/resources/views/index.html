@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeskNotes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --sidebar: #eef0f4;
+      --border: #dcdfe6;
+      --text: #14171f;
+      --muted: #667085;
+      --accent: #ef3b2d;
+      --accent-hover: #d82d20;
+      --chip-bg: #fceae8;
+      --chip-text: #b8251a;
+      --selected: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --panel: #181b22;
+        --sidebar: #14171e;
+        --border: #272c38;
+        --text: #eef1f7;
+        --muted: #8b95a7;
+        --accent: #f25144;
+        --accent-hover: #ef3b2d;
+        --chip-bg: #351b1b;
+        --chip-text: #ff9c94;
+        --selected: #202531;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      overflow: hidden;
+    }
+    aside {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .brand {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+    }
+    .sidebar-actions {
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .notes-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 8px;
+    }
+    .note-item {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+    }
+    .note-item:hover { background: var(--selected); }
+    .note-item.active {
+      background: var(--selected);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .note-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin: 0 0 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .note-preview {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    main {
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .toolbar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button, .btn {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    button:hover, .btn:hover { background: var(--sidebar); }
+    button.primary, .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover, .btn.primary:hover { background: var(--accent-hover); }
+    button.danger { color: #e03e3e; }
+    .flash {
+      margin: 12px 20px 0;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+    }
+    .editor-form {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .editor-title {
+      font: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      width: 100%;
+    }
+    .editor-body {
+      flex: 1;
+      font: inherit;
+      font-size: 14.5px;
+      line-height: 1.6;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: var(--text);
+      width: 100%;
+    }
+    .empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    form.inline { display: inline; margin: 0; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <h1>DeskNotes</h1>
+      <span class="badge">{% if is_desktop %}Tauri v2{% else %}Web Mode{% endif %}</span>
+    </div>
+    <div class="sidebar-actions">
+      <a class="btn primary" style="flex:1; justify-content:center" href="/notes/new">+ New Note</a>
+      {% if is_desktop %}
+      <form class="inline" method="post" action="/desktop/settings">
+        <input type="hidden" name="_token" value="{{ csrf_token }}" />
+        <button type="submit" title="Open Settings Window">Settings</button>
+      </form>
+      {% else %}
+      <a class="btn" href="/settings">Settings</a>
+      {% endif %}
+    </div>
+    <div class="notes-list">
+      {% for note in notes %}
+      <a class="note-item {% if active_note and active_note.id == note.id %}active{% endif %}" href="/notes/{{ note.id }}">
+        <p class="note-title">
+          <span>{{ note.title }}</span>
+          {% if note.pinned %}<span title="Pinned">★</span>{% endif %}
+        </p>
+        <p class="note-preview">{{ note.preview }}</p>
+      </a>
+      {% else %}
+      <p style="padding: 16px; color: var(--muted); font-size: 13px;">No notes yet.</p>
+      {% endfor %}
+    </div>
+    <div class="sidebar-footer">
+      <span>{{ notes | length }} note(s)</span>
+      <span>Laravel Rust + SQLite</span>
+    </div>
+  </aside>
+
+  <main>
+    {% if flash %}
+    <div class="flash">{{ flash }}</div>
+    {% endif %}
+
+    {% if active_note %}
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="primary" type="submit" form="note-editor">Save</button>
+        <form class="inline" method="post" action="/notes/{{ active_note.id }}/pin">
+          <input type="hidden" name="_token" value="{{ csrf_token }}" />
+          <button type="submit">{% if active_note.pinned %}Unpin{% else %}Pin{% endif %}</button>
+        </form>
+      </div>
+      <div class="toolbar-group">
+        {% if is_desktop %}
+        <form class="inline" method="post" action="/notes/{{ active_note.id }}/copy">
+          <input type="hidden" name="_token" value="{{ csrf_token }}" />
+          <button type="submit">Copy Markdown</button>
+        </form>
+        <form class="inline" method="post" action="/notes/{{ active_note.id }}/export">
+          <input type="hidden" name="_token" value="{{ csrf_token }}" />
+          <button type="submit">Export .md…</button>
+        </form>
+        {% endif %}
+        <form class="inline" method="post" action="/notes/{{ active_note.id }}/delete">
+          <input type="hidden" name="_token" value="{{ csrf_token }}" />
+          <button class="danger" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+
+    <form id="note-editor" class="editor-form" method="post" action="/notes/{{ active_note.id }}">
+      <input type="hidden" name="_token" value="{{ csrf_token }}" />
+      <input class="editor-title" name="title" value="{{ active_note.title }}" placeholder="Note title" required />
+      <textarea class="editor-body" name="body" placeholder="Write your note in Markdown…">{{ active_note.body }}</textarea>
+    </form>
+    {% elif creating %}
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="primary" type="submit" form="new-note-form">Create Note</button>
+        <a class="btn" href="/">Cancel</a>
+      </div>
+    </div>
+    <form id="new-note-form" class="editor-form" method="post" action="/notes">
+      <input type="hidden" name="_token" value="{{ csrf_token }}" />
+      <input class="editor-title" name="title" placeholder="Note title…" autofocus required />
+      <textarea class="editor-body" name="body" placeholder="Start writing…"></textarea>
+    </form>
+    {% else %}
+    <div class="empty">Select a note or create a new one.</div>
+    {% endif %}
+  </main>
+</body>
+</html>
