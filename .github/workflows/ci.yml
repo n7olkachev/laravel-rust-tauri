@@ -51,5 +51,18 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo clippy -p laravel-rust-tauri --no-default-features -- -D warnings
       - run: cargo clippy -p laravel-rust-tauri --all-features -- -D warnings
-      - run: cargo test -p laravel-rust-tauri
+      - name: Run library tests (Unix)
+        if: runner.os != 'Windows'
+        run: cargo test -p laravel-rust-tauri
+
+      # `tauri-plugin-dialog` (`rfd`) links `TaskDialogIndirect` from ComCtl32 v6 on Windows.
+      # Desktop binaries embed that manifest via `tauri-build`; pass it for library test binaries here.
+      - name: Run library tests (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $manifest = (Resolve-Path tests/windows-comctl6.manifest).Path
+          $env:RUSTFLAGS = "-C link-arg=/MANIFEST:EMBED -C link-arg=/MANIFESTINPUT:$manifest"
+          cargo test -p laravel-rust-tauri
+
       - run: cargo test -p desknotes-demo
