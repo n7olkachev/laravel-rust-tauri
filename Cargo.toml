@@ -44,7 +44,9 @@ laravel-rust = { version = "0.1.4", default-features = false }
 percent-encoding = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tauri = { version = "2", features = ["image-png"] }
+# Omit `common-controls-v6` here so library tests run on Windows without a `tauri-build` manifest;
+# desktop binary crates bring `common-controls-v6` via their own `tauri = "2"` + `tauri-build`.
+tauri = { version = "2", default-features = false, features = ["wry", "compression", "dynamic-acl", "x11", "dbus", "image-png"] }
 tauri-plugin-clipboard-manager = { version = "2", optional = true }
 tauri-plugin-deep-link = { version = "2", optional = true }
 tauri-plugin-dialog = { version = "2", optional = true }

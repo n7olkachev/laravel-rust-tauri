@@ -51,4 +51,5 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo clippy -p laravel-rust-tauri --no-default-features -- -D warnings
       - run: cargo clippy -p laravel-rust-tauri --all-features -- -D warnings
-      - run: cargo test --workspace
+      - run: cargo test -p laravel-rust-tauri
+      - run: cargo test -p desknotes-demo
