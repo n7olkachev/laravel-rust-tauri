@@ -263,20 +263,18 @@ impl MenuSpec {
     #[must_use]
     pub fn default_app(app_name: impl Into<String>) -> Self {
         let app_name = app_name.into();
-        let mut menu = Self::new();
+        let menu = Self::new();
 
         #[cfg(target_os = "macos")]
-        {
-            menu = menu.submenu(app_name.clone(), |sub| {
-                sub.predefined(PredefinedKind::About)
-                    .separator()
-                    .predefined(PredefinedKind::Hide)
-                    .predefined(PredefinedKind::HideOthers)
-                    .predefined(PredefinedKind::ShowAll)
-                    .separator()
-                    .predefined(PredefinedKind::Quit)
-            });
-        }
+        let menu = menu.submenu(app_name.clone(), |sub| {
+            sub.predefined(PredefinedKind::About)
+                .separator()
+                .predefined(PredefinedKind::Hide)
+                .predefined(PredefinedKind::HideOthers)
+                .predefined(PredefinedKind::ShowAll)
+                .separator()
+                .predefined(PredefinedKind::Quit)
+        });
 
         let _ = app_name;
         menu.submenu("File", |sub| {

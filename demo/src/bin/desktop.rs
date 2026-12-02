@@ -34,26 +34,24 @@ fn main() {
 }
 
 fn build_app_menu() -> MenuSpec {
-    let mut menu = MenuSpec::new();
+    let menu = MenuSpec::new();
 
     #[cfg(target_os = "macos")]
-    {
-        menu = menu.submenu("DeskNotes", |sub| {
-            sub.predefined(PredefinedKind::About)
-                .separator()
-                .entry(
-                    MenuItemSpec::new("app-settings", "Settings…")
-                        .accelerator("CmdOrCtrl+,")
-                        .open_window("settings", "DeskNotes — Settings", "/settings", 560.0, 420.0),
-                )
-                .separator()
-                .predefined(PredefinedKind::Hide)
-                .predefined(PredefinedKind::HideOthers)
-                .predefined(PredefinedKind::ShowAll)
-                .separator()
-                .predefined(PredefinedKind::Quit)
-        });
-    }
+    let menu = menu.submenu("DeskNotes", |sub| {
+        sub.predefined(PredefinedKind::About)
+            .separator()
+            .entry(
+                MenuItemSpec::new("app-settings", "Settings…")
+                    .accelerator("CmdOrCtrl+,")
+                    .open_window("settings", "DeskNotes — Settings", "/settings", 560.0, 420.0),
+            )
+            .separator()
+            .predefined(PredefinedKind::Hide)
+            .predefined(PredefinedKind::HideOthers)
+            .predefined(PredefinedKind::ShowAll)
+            .separator()
+            .predefined(PredefinedKind::Quit)
+    });
 
     menu.submenu("File", |sub| {
         let sub = sub
