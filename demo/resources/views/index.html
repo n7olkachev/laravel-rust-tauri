@@ -7,31 +7,37 @@
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f6f7f9;
+      --bg: #fafafa;
       --panel: #ffffff;
-      --sidebar: #eef0f4;
-      --border: #dcdfe6;
-      --text: #14171f;
-      --muted: #667085;
-      --accent: #ef3b2d;
-      --accent-hover: #d82d20;
-      --chip-bg: #fceae8;
-      --chip-text: #b8251a;
+      --sidebar: #f3f4f6;
+      --border: #e4e4e7;
+      --text: #09090b;
+      --muted: #71717a;
+      --accent: #f53003;
+      --accent-hover: #dc2800;
+      --chip-bg: rgba(245, 48, 3, 0.1);
+      --chip-text: #d02700;
       --selected: #ffffff;
+      --hover: rgba(9, 9, 11, 0.045);
+      --btn-bg: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #111318;
-        --panel: #181b22;
-        --sidebar: #14171e;
-        --border: #272c38;
-        --text: #eef1f7;
-        --muted: #8b95a7;
-        --accent: #f25144;
-        --accent-hover: #ef3b2d;
-        --chip-bg: #351b1b;
-        --chip-text: #ff9c94;
-        --selected: #202531;
+        --bg: #09090b;
+        --panel: #111114;
+        --sidebar: #0d0d10;
+        --border: #232329;
+        --text: #f4f4f5;
+        --muted: #8e8e9a;
+        --accent: #f53003;
+        --accent-hover: #ff4b22;
+        --chip-bg: rgba(245, 48, 3, 0.16);
+        --chip-text: #ff8b72;
+        --selected: #19191f;
+        --hover: rgba(255, 255, 255, 0.04);
+        --btn-bg: #18181d;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
       }
     }
     * { box-sizing: border-box; }
@@ -42,8 +48,9 @@
       color: var(--text);
       height: 100vh;
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 292px 1fr;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
     aside {
       background: var(--sidebar);
@@ -53,16 +60,31 @@
       height: 100vh;
     }
     .brand {
-      padding: 16px 16px 12px;
+      padding: 16px 16px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #ff7a5c, #f53003);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(245, 48, 3, 0.35);
+    }
     .brand h1 {
       margin: 0;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -73,6 +95,7 @@
       border-radius: 999px;
       background: var(--chip-bg);
       color: var(--chip-text);
+      letter-spacing: 0.01em;
     }
     .sidebar-actions {
       padding: 10px 12px;
@@ -80,25 +103,34 @@
       gap: 8px;
       border-bottom: 1px solid var(--border);
     }
+    .section-label {
+      padding: 12px 14px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
     .notes-list {
       overflow-y: auto;
       flex: 1;
-      padding: 8px;
+      padding: 6px 10px 12px;
     }
     .note-item {
       display: block;
       text-decoration: none;
       color: inherit;
       padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 4px;
+      border-radius: 9px;
+      margin-bottom: 5px;
       border: 1px solid transparent;
+      transition: background 120ms ease;
     }
-    .note-item:hover { background: var(--selected); }
+    .note-item:hover { background: var(--hover); }
     .note-item.active {
       background: var(--selected);
       border-color: var(--border);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      box-shadow: var(--shadow-sm);
     }
     .note-title {
       font-size: 13.5px;
@@ -106,7 +138,13 @@
       margin: 0 0 4px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 6px;
+      letter-spacing: -0.01em;
+    }
+    .pin-star {
+      color: var(--accent);
+      font-size: 11px;
     }
     .note-preview {
       font-size: 12px;
@@ -115,15 +153,17 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.4;
     }
     .sidebar-footer {
-      padding: 10px 12px;
+      padding: 11px 14px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
     }
     main {
       background: var(--panel);
@@ -132,7 +172,7 @@
       height: 100vh;
     }
     .toolbar {
-      padding: 12px 20px;
+      padding: 12px 24px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -153,24 +193,26 @@
       padding: 6px 12px;
       border-radius: 7px;
       border: 1px solid var(--border);
-      background: var(--panel);
+      background: var(--btn-bg);
       color: var(--text);
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
     }
-    button:hover, .btn:hover { background: var(--sidebar); }
+    button:hover, .btn:hover { background: var(--hover); }
     button.primary, .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: #ffffff;
+      font-weight: 600;
     }
     button.primary:hover, .btn.primary:hover { background: var(--accent-hover); }
-    button.danger { color: #e03e3e; }
+    button.danger { color: #ef4444; }
     .flash {
-      margin: 12px 20px 0;
+      margin: 14px 24px 0;
       padding: 9px 14px;
       border-radius: 8px;
       font-size: 13px;
@@ -181,26 +223,34 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 20px;
-      gap: 12px;
+      padding: 26px 32px;
+      gap: 14px;
       overflow: hidden;
     }
     .editor-title {
       font: inherit;
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
       border: none;
       outline: none;
       background: transparent;
       color: var(--text);
       width: 100%;
     }
+    .editor-meta {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
     .editor-body {
       flex: 1;
       font: inherit;
-      font-size: 14.5px;
-      line-height: 1.6;
+      font-size: 15px;
+      line-height: 1.7;
       border: none;
       outline: none;
       resize: none;
@@ -222,7 +272,12 @@
 <body>
   <aside>
     <div class="brand">
-      <h1>DeskNotes</h1>
+      <div class="brand-left">
+        <div class="brand-dot">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+        </div>
+        <h1>DeskNotes</h1>
+      </div>
       <span class="badge">{% if is_desktop %}Tauri v2{% else %}Web Mode{% endif %}</span>
     </div>
     <div class="sidebar-actions">
@@ -236,12 +291,13 @@
       <a class="btn" href="/settings">Settings</a>
       {% endif %}
     </div>
+    <div class="section-label">Notes</div>
     <div class="notes-list">
       {% for note in notes %}
       <a class="note-item {% if active_note and active_note.id == note.id %}active{% endif %}" href="/notes/{{ note.id }}">
         <p class="note-title">
           <span>{{ note.title }}</span>
-          {% if note.pinned %}<span title="Pinned">★</span>{% endif %}
+          {% if note.pinned %}<span class="pin-star" title="Pinned">★</span>{% endif %}
         </p>
         <p class="note-preview">{{ note.preview }}</p>
       </a>
@@ -250,8 +306,8 @@
       {% endfor %}
     </div>
     <div class="sidebar-footer">
-      <span>{{ notes | length }} note(s)</span>
-      <span>Laravel Rust + SQLite</span>
+      <span>{{ notes | length }} notes</span>
+      <span>SQLite · local</span>
     </div>
   </aside>
 
@@ -266,7 +322,7 @@
         <button class="primary" type="submit" form="note-editor">Save</button>
         <form class="inline" method="post" action="/notes/{{ active_note.id }}/pin">
           <input type="hidden" name="_token" value="{{ csrf_token }}" />
-          <button type="submit">{% if active_note.pinned %}Unpin{% else %}Pin{% endif %}</button>
+          <button type="submit">{% if active_note.pinned %}★ Pinned{% else %}☆ Pin{% endif %}</button>
         </form>
       </div>
       <div class="toolbar-group">
@@ -290,6 +346,13 @@
     <form id="note-editor" class="editor-form" method="post" action="/notes/{{ active_note.id }}">
       <input type="hidden" name="_token" value="{{ csrf_token }}" />
       <input class="editor-title" name="title" value="{{ active_note.title }}" placeholder="Note title" required />
+      <div class="editor-meta">
+        <span>Note #{{ active_note.id }}</span>
+        <span>·</span>
+        <span>{% if is_desktop %}Native OS WebView{% else %}Browser{% endif %}</span>
+        <span>·</span>
+        <span>Stored locally in SQLite</span>
+      </div>
       <textarea class="editor-body" name="body" placeholder="Write your note in Markdown…">{{ active_note.body }}</textarea>
     </form>
     {% elif creating %}

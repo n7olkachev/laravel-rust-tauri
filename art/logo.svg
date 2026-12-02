@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="tauri-mark" x1="20" y1="8" x2="108" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff7a5c"/>
+      <stop offset="1" stop-color="#f53003"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="32" fill="url(#tauri-mark)"/>
+  <g transform="translate(26 26)" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="8" width="68" height="58" rx="11"/>
+    <line x1="4" y1="25" x2="72" y2="25"/>
+    <circle cx="15" cy="16.5" r="2.2" fill="#ffffff" stroke="none"/>
+    <circle cx="24" cy="16.5" r="2.2" fill="#ffffff" stroke="none"/>
+    <circle cx="33" cy="16.5" r="2.2" fill="#ffffff" stroke="none"/>
+    <path d="M39 34 31 45h7.5l-1 11 9.5-12h-7.5z" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+  </g>
+</svg>
