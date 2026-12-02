@@ -616,12 +616,14 @@ async fn tauri_init_command_scaffolds_and_respects_force_flag() {
     let build_path = temp.path().join("build.rs");
     let bin_path = temp.path().join("src/bin/desktop.rs");
     let icon_path = temp.path().join("icons/icon.png");
+    let ico_path = temp.path().join("icons/icon.ico");
 
     assert!(conf_path.is_file());
     assert!(caps_path.is_file());
     assert!(build_path.is_file());
     assert!(bin_path.is_file());
     assert!(icon_path.is_file());
+    assert!(ico_path.is_file());
 
     let conf: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&conf_path).unwrap()).unwrap();
     assert_eq!(conf["productName"], "DeskNotes");

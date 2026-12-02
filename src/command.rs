@@ -10,6 +10,9 @@ use laravel::console::{Console, clap};
 /// Minimal valid 64×64 RGBA PNG icon scaffolded into `icons/icon.png`.
 pub const STARTER_ICON_PNG: &[u8] = include_bytes!("assets/starter-icon.png");
 
+/// Minimal valid 64×64 ICO icon scaffolded into `icons/icon.ico` (required by `tauri-build` on Windows).
+pub const STARTER_ICON_ICO: &[u8] = include_bytes!("assets/starter-icon.ico");
+
 /// Scaffold Tauri v2 desktop configuration, build script, icon, and `src/bin/desktop.rs`.
 #[derive(clap::Parser)]
 #[command(name = "tauri:init")]
@@ -44,6 +47,7 @@ impl TauriInit {
             ("build.rs", build_rs().into_bytes()),
             ("src/bin/desktop.rs", desktop_bin_rs(&product_name, &slug).into_bytes()),
             ("icons/icon.png", STARTER_ICON_PNG.to_vec()),
+            ("icons/icon.ico", STARTER_ICON_ICO.to_vec()),
         ];
 
         let mut written = 0usize;
@@ -129,7 +133,7 @@ fn tauri_conf_json(product_name: &str, identifier: &str) -> String {
         "bundle": {
             "active": true,
             "targets": "all",
-            "icon": ["icons/icon.png"]
+            "icon": ["icons/icon.png", "icons/icon.ico"]
         }
     });
     serde_json::to_string_pretty(&payload).expect("static JSON template serializes") + "\n"

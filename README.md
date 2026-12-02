@@ -317,7 +317,7 @@ On macOS (`aarch64-apple-darwin`), the full stripped release binary of DeskNotes
 
 - **macOS:** Xcode Command Line Tools (`WKWebView` is built into macOS)
 - **Windows:** MSVC Build Tools (`WebView2` is built into Windows 10/11)
-- **Linux (Debian/Ubuntu):** `sudo apt-get install libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libxdo-dev`
+- **Linux (Debian/Ubuntu):** `sudo apt-get install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libxdo-dev`
 
 ---
 
