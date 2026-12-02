@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-rust-tauri` will be documented in this file.
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+- `laravel tauri:init` now also scaffolds `icons/icon.ico` (required by `tauri-build` on Windows) and lists it in `tauri.conf.json`.
+- `sqlite_url_for_path` now formats Windows drive paths as `sqlite://C:/...` so `SQLx` preserves `Path::is_absolute()` on Windows.
+- Removed `unused_mut` warning in `MenuSpec::default_app` on non-macOS targets.
+- Omitted `common-controls-v6` from the library crate's `tauri` dependency so downstream Windows library tests don't require a manifest (desktop binaries still get `common-controls-v6` from their own `tauri = "2"` + `tauri-build`).
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
