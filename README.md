@@ -17,11 +17,12 @@
 </p>
 
 <p align="center">
+  <a href="#what-an-app-looks-like">Example app</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#native-desktop-apis">Native APIs</a> ·
   <a href="#architecture--security">Architecture</a> ·
   <a href="#headless-testing">Testing</a> ·
-  <a href="#try-the-demo">Try the demo</a>
+  <a href="#try-the-demo">Demo</a>
 </p>
 
 <picture>
@@ -33,6 +34,165 @@
 Laravel for Rust (Axum + Tokio) and Tauri v2 (Rust + Tokio) share **the same process and runtime**. Your existing routes, sessions, CSRF protection, SQLite database, compiled migrations, Inertia or MiniJinja views, queues, ticks, Reverb WebSockets, and durable workflows all run inside one standalone native executable — no Electron, no bundled PHP or Node runtime, and no sidecar process.
 
 > `laravel-rust-tauri` is a community package. It isn't affiliated with Laravel or Tauri.
+
+---
+
+## What an app looks like
+
+You write ordinary Laravel for Rust routes, forms, SQLite queries, and views — then inject `Inject<Tauri>` wherever you want native desktop capabilities. No JavaScript IPC glue, no Electron boilerplate, and the exact same handlers still run as a normal web server.
+
+```rust
+// src/routes/web.rs
+use std::fs;
+
+use laravel::container::Inject;
+use laravel::http::{Redirect, Request};
+use laravel::routing::{Params, Router};
+use laravel::session::Session;
+use laravel_rust_tauri::Tauri;
+
+pub fn routes(route: &mut Router) {
+    route.post("/notes", store);
+    route.post("/notes/{id}/export", export);
+    route.post("/notes/{id}/copy", copy);
+    route.post("/notes/{id}/delete", destroy);
+    route.post("/desktop/settings", open_settings);
+}
+
+#[laravel::input]
+struct NoteForm {
+    title: String,
+    #[serde(default)]
+    body: Option<String>,
+}
+
+/// Save a note in local SQLite and update the system tray tooltip.
+async fn store(tauri: Inject<Tauri>, request: Request) -> laravel::Result<Redirect> {
+    let form: NoteForm = request.parse()?;
+    let title = form.title;
+    let body = form.body.unwrap_or_default();
+
+    let inserted = laravel::db::query!(
+        "INSERT INTO notes (title, body) VALUES ({title}, {body})"
+    )
+    .insert()
+    .await?;
+
+    if tauri.is_desktop() {
+        let count: i64 = laravel::db::query!("SELECT COUNT(*) FROM notes")
+            .scalar::<i64>()
+            .await?
+            .unwrap_or(0);
+        let _ = tauri.set_tray_tooltip(format!("DeskNotes ({count} notes)"));
+    }
+
+    let id = inserted.last_insert_id()?.unwrap_or(1);
+    Ok(Redirect::to(format!("/notes/{id}")))
+}
+
+/// Export a note using a native Save dialog, OS notification, and Finder/Explorer reveal.
+async fn export(
+    Params(id): Params<i64>,
+    tauri: Inject<Tauri>,
+    session: Session,
+) -> laravel::Result<Redirect> {
+    if let Some(path) = tauri
+        .dialog()
+        .file()
+        .title("Export Note as Markdown")
+        .file_name(format!("note-{id}.md"))
+        .filter("Markdown", &["md", "txt"])
+        .save_file()
+        .await?
+    {
+        fs::write(&path, load_markdown(id).await?)?;
+        tauri.notify("Note Exported", format!("Saved to {}", path.display()))?;
+        let _ = tauri.reveal_in_dir(&path);
+        session.flash("flash", format!("Exported to {}", path.display()));
+    }
+
+    Ok(Redirect::to(format!("/notes/{id}")))
+}
+
+/// Write directly to the system clipboard and notify the user.
+async fn copy(Params(id): Params<i64>, tauri: Inject<Tauri>) -> laravel::Result<Redirect> {
+    tauri.clipboard().write_text(load_markdown(id).await?)?;
+    tauri.notify("Copied to Clipboard", "Note copied as Markdown")?;
+    Ok(Redirect::to(format!("/notes/{id}")))
+}
+
+/// Ask for native OS confirmation in desktop mode, while still working in web mode.
+async fn destroy(Params(id): Params<i64>, tauri: Inject<Tauri>) -> laravel::Result<Redirect> {
+    if tauri.is_desktop() {
+        let confirmed = tauri
+            .dialog()
+            .confirm("Delete Note", "Permanently delete this note?")
+            .await?;
+        if !confirmed {
+            return Ok(Redirect::to(format!("/notes/{id}")));
+        }
+    }
+
+    laravel::db::query!("DELETE FROM notes WHERE id = {id}")
+        .delete()
+        .await?;
+    Ok(Redirect::to("/"))
+}
+
+/// Open (or focus) a second native desktop window pointed at a Laravel route.
+async fn open_settings(tauri: Inject<Tauri>) -> laravel::Result<Redirect> {
+    if tauri.is_desktop() {
+        tauri
+            .window("settings")
+            .title("DeskNotes — Settings")
+            .path("/settings")
+            .size(660.0, 380.0)
+            .open()?;
+    }
+    Ok(Redirect::to("/"))
+}
+```
+
+And your desktop entry point wires SQLite in the OS app-data folder, auto-migrations, a native menu bar, and a system tray icon in one builder chain:
+
+```rust
+// src/bin/desktop.rs
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use laravel_rust_tauri::{Desktop, MenuItemSpec, TraySpec};
+
+fn main() {
+    Desktop::new(app::configure)
+        .title("DeskNotes")
+        .size(1120.0, 740.0)
+        .min_size(760.0, 520.0)
+        .sqlite("desknotes.sqlite")
+        .auto_migrate(true)
+        .hide_on_close(true)
+        .default_menu()
+        .tray(
+            TraySpec::new()
+                .tooltip("DeskNotes")
+                .menu(|menu| {
+                    menu.show_main_window("show", "Show DeskNotes")
+                        .route("new", "Quick Note", "/notes/new")
+                        .entry(MenuItemSpec::new("settings", "Settings…").open_window(
+                            "settings",
+                            "DeskNotes — Settings",
+                            "/settings",
+                            660.0,
+                            380.0,
+                        ))
+                        .separator()
+                        .quit("quit", "Quit DeskNotes")
+                }),
+        )
+        .run(tauri::generate_context!())
+        .expect("failed to launch desktop application");
+}
+```
+
+Run `cargo run` for the web server, or `cargo run --bin desktop` for the native app.
 
 ---
 
@@ -74,78 +234,13 @@ laravel tauri:init --name "DeskNotes" --identifier "com.acme.desknotes"
 cargo run --bin desktop
 ```
 
-`tauri:init` writes `tauri.conf.json`, `capabilities/default.json`, `build.rs`, `icons/icon.png`, and `src/bin/desktop.rs`:
-
-```rust
-// src/bin/desktop.rs
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
-use laravel_rust_tauri::{Desktop, TraySpec};
-
-fn main() {
-    Desktop::new(app::configure)
-        .title("DeskNotes")
-        .size(1180.0, 780.0)
-        .min_size(800.0, 560.0)
-        .sqlite("desknotes.sqlite")
-        .auto_migrate(true)
-        .hide_on_close(true)
-        .default_menu()
-        .tray(
-            TraySpec::new()
-                .tooltip("DeskNotes")
-                .menu(|menu| {
-                    menu.show_main_window("show", "Show Window")
-                        .route("new", "New Note", "/notes/new")
-                        .separator()
-                        .quit("quit", "Quit")
-                }),
-        )
-        .run(tauri::generate_context!())
-        .expect("failed to launch desktop application");
-}
-```
+`tauri:init` generates `tauri.conf.json`, `capabilities/default.json`, `build.rs`, `icons/icon.png`, `icons/icon.ico`, and `src/bin/desktop.rs` ready to run.
 
 ---
 
 ## Native desktop APIs
 
-Inject `Tauri` into any Laravel route handler, queued job, durable workflow, or event listener. Open secondary windows pointed at Laravel routes, prompt with async non-blocking OS dialogs, copy to the system clipboard, or send native notifications without writing JS IPC boilerplate:
-
-```rust
-use laravel::container::Inject;
-use laravel::http::{Redirect, StatusCode};
-use laravel_rust_tauri::Tauri;
-
-pub async fn open_settings(tauri: Inject<Tauri>) -> laravel::Result<StatusCode> {
-    tauri
-        .window("settings")
-        .title("DeskNotes — Settings")
-        .path("/settings")
-        .size(660.0, 380.0)
-        .open()?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-pub async fn export_markdown(tauri: Inject<Tauri>) -> laravel::Result<Redirect> {
-    if let Some(path) = tauri
-        .dialog()
-        .file()
-        .title("Export Note")
-        .file_name("note.md")
-        .filter("Markdown", &["md", "txt"])
-        .save_file()
-        .await?
-    {
-        std::fs::write(&path, "# Exported from Laravel for Rust\n")?;
-        tauri.notify("Export complete", format!("Saved to {}", path.display()))?;
-        tauri.reveal_in_dir(&path)?;
-    }
-
-    Ok(Redirect::to("/"))
-}
-```
+Every native window, dialog, notification, clipboard, tray, and OS-opener action is available through `Inject<Tauri>` in route handlers, queued jobs, durable workflows, and event listeners — including secondary windows pointed at any Laravel route:
 
 <p align="center">
   <picture>
