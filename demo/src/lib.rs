@@ -319,19 +319,23 @@ async fn open_docs(tauri: Inject<Tauri>) -> laravel::Result<Redirect> {
 
 #[cfg(test)]
 mod tests {
-    use laravel::testing::MakesHttpRequests as _;
+    use laravel::testing::{MakesConsoleRequests as _, MakesHttpRequests as _};
+    use laravel_rust_tauri::storage::sqlite_url_for_path;
     use laravel_rust_tauri::testing::{ApplicationBuilderExt as _, TauriFake};
 
     use super::configure;
 
-    fn test_app(fake: &TauriFake) -> laravel::Application {
-        configure()
+    async fn test_app(fake: &TauriFake, db_dir: &std::path::Path) -> laravel::Application {
+        let db_url = sqlite_url_for_path(&db_dir.join("test.sqlite"));
+        let app = configure()
             .for_testing(env!("CARGO_MANIFEST_DIR"))
             .with_env("DB_CONNECTION", "sqlite")
-            .with_env("DATABASE_URL", "sqlite::memory:")
-            .refresh_database()
+            .with_env("DATABASE_URL", db_url)
             .with_tauri_fake(fake)
-            .create()
+            .create();
+        app.boot().await.unwrap();
+        app.command("migrate --force").await.assert_successful();
+        app
     }
 
     #[tokio::test]
@@ -344,7 +348,7 @@ mod tests {
         fake.script_confirm(false); // first delete attempt cancelled
         fake.script_confirm(true); // second delete attempt confirmed
 
-        let app = test_app(&fake);
+        let app = test_app(&fake, export_dir.path()).await;
 
         // Home renders seeded welcome notes in desktop mode.
         app.get("/")

@@ -100,16 +100,15 @@ impl DesktopPaths {
 
 /// Convert a local filesystem path into a `SQLx`-compatible `sqlite://...?mode=rwc` URL.
 ///
-/// Handles spaces (such as macOS `Application Support`) and Windows drive letters cleanly.
+/// Handles spaces (such as macOS `Application Support`) and Windows drive letters cleanly:
+/// `SQLx` strips the `sqlite://` prefix verbatim, so `/Users/...` becomes `sqlite:///Users/...`
+/// while `C:\Users\...` becomes `sqlite://C:/Users/...` (preserving `Path::is_absolute()` on
+/// Windows).
 #[must_use]
 pub fn sqlite_url_for_path(path: &Path) -> String {
     let raw = path.to_string_lossy().replace('\\', "/");
     let encoded = utf8_percent_encode(&raw, SQLITE_PATH_ENCODE_SET).to_string();
-    if encoded.starts_with('/') {
-        format!("sqlite://{encoded}?mode=rwc")
-    } else {
-        format!("sqlite:///{encoded}?mode=rwc")
-    }
+    format!("sqlite://{encoded}?mode=rwc")
 }
 
 fn create_dir(path: &Path) -> Result<()> {
@@ -176,6 +175,6 @@ mod tests {
     #[test]
     fn encodes_windows_style_paths() {
         let url = sqlite_url_for_path(Path::new(r"C:\Users\Nikita\App Data\notes.sqlite"));
-        assert_eq!(url, "sqlite:///C:/Users/Nikita/App%20Data/notes.sqlite?mode=rwc");
+        assert_eq!(url, "sqlite://C:/Users/Nikita/App%20Data/notes.sqlite?mode=rwc");
     }
 }
