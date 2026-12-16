@@ -20,6 +20,8 @@ use laravel_rust_tauri::{EmbeddedServer, ServerOptions, Tauri, TauriError, Tauri
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 
+laravel::db::migrations!(fn migrations = "tests/migrations");
+
 struct RawHttpResponse {
     status: u16,
     headers: Vec<(String, String)>,
@@ -250,7 +252,7 @@ async fn embedded_server_sqlite_in_spaced_directory_auto_migrates_and_reuses_app
         EmbeddedServer::start(options, |_base_url, _token, _paths| {
             Application::configure()
                 .replace_env(laravel::config::Env::default())
-                .with_migrations(laravel::db::migrations!("tests/migrations"))
+                .with_migrations(migrations())
                 .with_routing(|routing, _| {
                     routing.api(|route| {
                         route.post("/items", || async {
