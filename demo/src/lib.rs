@@ -17,6 +17,8 @@ use laravel_rust_tauri::events::{AppExiting, DesktopReady, MenuItemClicked, Tray
 use laravel_rust_tauri::{Tauri, TauriServiceProvider};
 use serde::Serialize;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 #[derive(Debug, Clone, Serialize)]
 struct Note {
     id: i64,
@@ -39,7 +41,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_providers(|providers| {
             providers.add(TauriServiceProvider);
         })
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         .with_views(|views, _| {
             views.namespace("desknotes", laravel::embed!("resources/views"));
         })

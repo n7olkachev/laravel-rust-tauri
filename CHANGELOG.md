@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-rust-tauri` will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Upgraded direct `laravel-rust` dependencies to v0.4.0.
+- Updated application and test migrations to the module-level `migrations!` declaration and `db::Transaction` API.
+- No session or queue migration is added: the demo uses Laravel's cookie session driver and does not dispatch database-queued jobs. Applications opting into database sessions or database queues must register the corresponding `session::table!()` or `queue::tables!()` migration; Laravel's queue macro now creates the `(queue, id)` index.
+
 ## [0.1.1] - 2026-12-02
 
 ### Fixed
